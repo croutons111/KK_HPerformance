@@ -54,8 +54,8 @@ namespace KK_HPerformance
             var argTypes = new[] { typeof(string), typeof(string), typeof(List<string>) };
             var text = AccessTools.Method(typeof(GlobalMethod), "LoadAllListText", argTypes);
             var list = AccessTools.Method(typeof(GlobalMethod), "LoadAllListTextFromList", argTypes);
-            var start = AccessTools.Method(typeof(HSceneProc), "Start");
-            var destroy = AccessTools.Method(typeof(HSceneProc), "OnDestroy");
+            var start = HSceneScope.Starts();
+            var destroy = HSceneScope.Destroys();
             if (text == null || list == null || start == null || destroy == null)
             {
                 _log.LogWarning($"[Cache] フック先が見つからない（LoadAllListText={text != null} LoadAllListTextFromList={list != null}"
@@ -69,11 +69,10 @@ namespace KK_HPerformance
             _harmony.Patch(list,
                 prefix:  new HarmonyMethod(typeof(ListTextCache), nameof(ListPrefix)),
                 postfix: new HarmonyMethod(typeof(ListTextCache), nameof(ListPostfix)));
-            _harmony.Patch(start,   prefix:  new HarmonyMethod(typeof(ListTextCache), nameof(HSceneStartPrefix)));
-            _harmony.Patch(destroy, postfix: new HarmonyMethod(typeof(ListTextCache), nameof(HSceneDestroyPostfix)));
+            HSceneScope.Patch(_harmony, start, destroy, typeof(ListTextCache), nameof(HSceneStartPrefix), nameof(HSceneDestroyPostfix));
             _patched = true;
-            _inH = UnityEngine.Object.FindObjectOfType<HSceneProc>() != null;
-            _log.LogInfo($"[Cache] 表のキャッシュ ON（H シーン中={_inH}・保持 {_text.Count + _list.Count} 件）");
+            _inH = HSceneScope.InHNow();
+            _log.LogInfo($"[Cache] 表のキャッシュ ON（H シーン中={_inH}・判定 {HSceneScope.Label(start)}・保持 {_text.Count + _list.Count} 件）");
         }
 
         private static void Unpatch()

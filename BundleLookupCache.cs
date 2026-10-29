@@ -66,8 +66,8 @@ namespace KK_HPerformance
                 new[] { typeof(string), typeof(bool), typeof(string), typeof(bool) });
             var list = AccessTools.Method(typeof(CommonLib), "GetAssetBundleNameListFromPath",
                 new[] { typeof(string), typeof(bool) });
-            var start = AccessTools.Method(typeof(HSceneProc), "Start");
-            var destroy = AccessTools.Method(typeof(HSceneProc), "OnDestroy");
+            var start = HSceneScope.Starts();
+            var destroy = HSceneScope.Destroys();
             if (names == null || list == null || start == null || destroy == null)
             {
                 _log.LogWarning($"[Cache] フック先が見つからない（GetAllAssetName={names != null} GetAssetBundleNameListFromPath={list != null}"
@@ -83,11 +83,10 @@ namespace KK_HPerformance
                 postfix: new HarmonyMethod(typeof(BundleLookupCache), nameof(ListPostfix)) { priority = Priority.Last },
                 finalizer: new HarmonyMethod(typeof(BundleLookupCache), nameof(ListFinalizer)));
             PatchSideloaderPostfixes(list);
-            _harmony.Patch(start,   prefix:  new HarmonyMethod(typeof(BundleLookupCache), nameof(HSceneStartPrefix)));
-            _harmony.Patch(destroy, postfix: new HarmonyMethod(typeof(BundleLookupCache), nameof(HSceneDestroyPostfix)));
+            HSceneScope.Patch(_harmony, start, destroy, typeof(BundleLookupCache), nameof(HSceneStartPrefix), nameof(HSceneDestroyPostfix));
             _patched = true;
-            _inH = UnityEngine.Object.FindObjectOfType<HSceneProc>() != null;
-            _log.LogInfo($"[Cache] バンドル検索のキャッシュ ON（H シーン中={_inH}・保持 中身 {_names.Count} / 一覧 {_lists.Count} 件）");
+            _inH = HSceneScope.InHNow();
+            _log.LogInfo($"[Cache] バンドル検索のキャッシュ ON（H シーン中={_inH}・判定 {HSceneScope.Label(start)}・保持 中身 {_names.Count} / 一覧 {_lists.Count} 件）");
             if (!_loggedOthers)
             {
                 _loggedOthers = true;

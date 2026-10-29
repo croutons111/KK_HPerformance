@@ -71,8 +71,8 @@ namespace KK_HPerformance
             if (_harmony == null) _harmony = new Harmony(HarmonyId);
             var load = AccessTools.Method(typeof(AssetBundleManager), "LoadAsset",
                 new[] { typeof(string), typeof(string), typeof(Type), typeof(string) });
-            var start = AccessTools.Method(typeof(HSceneProc), "Start");
-            var destroy = AccessTools.Method(typeof(HSceneProc), "OnDestroy");
+            var start = HSceneScope.Starts();
+            var destroy = HSceneScope.Destroys();
             if (load == null || start == null || destroy == null)
             {
                 _log.LogWarning($"[Cache] フック先が見つからない（LoadAsset={load != null} HSceneProc.Start={start != null} OnDestroy={destroy != null}）"
@@ -83,12 +83,11 @@ namespace KK_HPerformance
             _harmony.Patch(load,
                 prefix:  new HarmonyMethod(typeof(ControllerCache), nameof(LoadAssetPrefix)),
                 postfix: new HarmonyMethod(typeof(ControllerCache), nameof(LoadAssetPostfix)));
-            _harmony.Patch(start,   prefix:  new HarmonyMethod(typeof(ControllerCache), nameof(HSceneStartPrefix)));
-            _harmony.Patch(destroy, postfix: new HarmonyMethod(typeof(ControllerCache), nameof(HSceneDestroyPostfix)));
+            HSceneScope.Patch(_harmony, start, destroy, typeof(ControllerCache), nameof(HSceneStartPrefix), nameof(HSceneDestroyPostfix));
             _patched = true;
             // 途中で ON にしたときは H シーン中かどうかをここで拾う（1回だけ）
-            _inH = UnityEngine.Object.FindObjectOfType<HSceneProc>() != null;
-            _log.LogInfo($"[Cache] コントローラのキャッシュ ON（保持期間 {_lifetime.Value}・H シーン中={_inH}）");
+            _inH = HSceneScope.InHNow();
+            _log.LogInfo($"[Cache] コントローラのキャッシュ ON（保持期間 {_lifetime.Value}・H シーン中={_inH}・判定 {HSceneScope.Label(start)}）");
             if (!_loggedOthers)
             {
                 _loggedOthers = true;

@@ -41,6 +41,7 @@ namespace KK_HPerformance
         private static ChaControl[] _list = new ChaControl[0];
         private static float _nextRescan, _nextLog;
         private static int   _lastLoggedCulled = -1;
+        private static int   _lastCamId;   // 判定に使うカメラが変わったときだけログ（VR の確認用・0=未記録）
 
         internal static void Init(ConfigFile cfg, ManualLogSource log, Func<bool> hostEnabled, GameObject host)
         {
@@ -137,6 +138,16 @@ namespace KK_HPerformance
             }
 
             var cam = Camera.main;
+            int camId = cam != null ? cam.GetInstanceID() : -1;
+            if (camId != _lastCamId)
+            {
+                _lastCamId = camId;
+                // VR では HMD のカメラが Camera.main か・視錐台が視野と合うかが未確認＝実機で見比べるためのログ
+                if (cam != null)
+                    _log.LogInfo($"[DynBone] 画面内の判定に使うカメラ: {cam.name} fov={cam.fieldOfView:F0} aspect={cam.aspect:F2} stereo={cam.stereoEnabled} XR={UnityEngine.VR.VRSettings.enabled}");
+                else
+                    _log.LogInfo("[DynBone] 画面内の判定に使うカメラが無い（Camera.main=null）→ 揺れ骨は止めない");
+            }
             Plane[] planes = cam != null ? GeometryUtility.CalculateFrustumPlanes(cam) : null;
             float margin = _margin.Value, maxDist = _maxDist.Value;
 
