@@ -15,7 +15,7 @@ namespace KK_HPerformance
     {
         public const string PluginGuid    = "KK_HPerformance";
         public const string PluginName    = "KK_HPerformance";
-        public const string PluginVersion = "1.0.0";
+        public const string PluginVersion = "1.0.1";
 
         internal static new ManualLogSource Logger;
         internal static ConfigEntry<bool> MasterEnabled;

@@ -14,7 +14,9 @@ namespace KK_HPerformance
     //   メッシュを丸ごと作り直す（マーチングキューブ・メインスレッド・格子ぶんの配列を毎回 new）。弾は MetaCollider.sleepTime
     //   （本体 10 秒）で眠るまで動き続ける＝射精のあと 10 秒以上、毎フレーム重い。さらに CreateMesh は毎回 new Mesh() して
     //   meshFilter.sharedMesh を差し替えるだけで、古いメッシュを Destroy しない（ネイティブメモリのリーク）。
-    //   ①古いメッシュの破棄（常時）②作り直しの間引き ③弾が眠るまでの時間の切り詰め ＋ 作り直しの計測要約。
+    //   ①古いメッシュの破棄（常時）②作り直しの間引き ＋ 作り直しの計測要約。
+    //   ※v1.0.1: ③弾が眠るまでの時間の切り詰め（MetaCollider.sleepTime）は廃止。本体の強制スリープは弾の動きを見ずに
+    //     時間だけで isKinematic にする＝短くすると垂れている途中の弾が空中で固まる（不自然・効果も小さかった）。
     //   ★本体の処理なので、ヒロインにも、本体の部品を複製して使う他プラグインのキャラにも同じように効く。
     internal static class MetaballTuning
     {
@@ -22,7 +24,6 @@ namespace KK_HPerformance
         private const float  SummarySec = 5f;
 
         private static ConfigEntry<int>   _interval;
-        private static ConfigEntry<float> _settle;
         private static ConfigEntry<int>   _cellBudget;
         private const double HeavyBuildMs = 50.0;   // これを超えた作り直しは1件ずつログ
         private static ManualLogSource    _log;
@@ -56,12 +57,6 @@ namespace KK_HPerformance
                     + "2 = half the work; the surface may move slightly less smoothly. A final rebuild always happens when the drops "
                     + "come to rest. Applies immediately.",
                     new AcceptableValueRange<int>(1, 4)));
-            _settle = cfg.Bind("Performance", "Metaball Settle Time", 6f,
-                new ConfigDescription(
-                    "Seconds before a semen drop is frozen in place. The mesh keeps being rebuilt until the last drop freezes, "
-                    + "so a shorter time shortens the heavy period. 10 = game default. Lower values make dripping stop sooner. "
-                    + "Applies to drops created after the change.",
-                    new AcceptableValueRange<float>(2f, 10f)));
             _cellBudget = cfg.Bind("Performance", "Metaball Cell Budget", 0,
                 new ConfigDescription(
                     "When a rebuild of the semen mesh would need more grid cells than this, the grid is made coarser for that "
@@ -72,7 +67,6 @@ namespace KK_HPerformance
         }
 
         private static int   Interval => _interval != null ? _interval.Value : 1;
-        private static float Settle   => _settle   != null ? _settle.Value   : 10f;
         private static int   CellBudget => _cellBudget != null ? _cellBudget.Value : 0;
 
         internal static bool Active => _patched;
@@ -105,12 +99,6 @@ namespace KK_HPerformance
                 _harmony.Patch(m, prefix:  new HarmonyMethod(typeof(MetaballTuning), nameof(PrefixCreateMesh)),
                                   postfix: new HarmonyMethod(typeof(MetaballTuning), nameof(PostfixCreateMesh)));
             });
-            n += TryPatch("MetaCollider.Start", () =>
-            {
-                var m = AccessTools.DeclaredMethod(typeof(MetaCollider), "Start");
-                if (m == null) throw new MissingMethodException("MetaCollider", "Start");
-                _harmony.Patch(m, postfix: new HarmonyMethod(typeof(MetaballTuning), nameof(PostfixColliderStart)));
-            });
             // #13: 格子配列6本の使い回し（GC の引き金を断つ）。想定の6か所が見つからなければ Transpiler は元の IL を返す＝本体のまま。
             n += TryPatch("MetaballBuilder.BuildMetaballMesh", () =>
             {
@@ -121,7 +109,7 @@ namespace KK_HPerformance
                     throw new InvalidOperationException($"格子配列の new が想定の6か所と一致しない（見つかった {_poolMatched} か所）");
             });
             _windowStart = Time.realtimeSinceStartup;
-            _log.LogInfo($"[Metaball] メタボールの負荷対策を有効化（フック {n}/4・作り直し {Interval} フレームごと・弾の停止 {Settle:F1} 秒・格子の予算 {CellBudget} セル・格子配列の使い回し {(MetaballArrayPool.Active ? "ON" : "OFF")}）");
+            _log.LogInfo($"[Metaball] メタボールの負荷対策を有効化（フック {n}/3・作り直し {Interval} フレームごと・格子の予算 {CellBudget} セル・格子配列の使い回し {(MetaballArrayPool.Active ? "ON" : "OFF")}）");
         }
 
         private static int TryPatch(string label, Action patch)
@@ -339,13 +327,6 @@ namespace KK_HPerformance
                 UnityEngine.Object.Destroy(__state);
                 _sumDestroyed++;
             }
-        }
-
-        // ── ③ 弾が眠るまでの時間 ──────────────────────────────────────────
-        private static void PostfixColliderStart(MetaCollider __instance)
-        {
-            float s = Settle;
-            if (__instance.sleepTime > s) __instance.sleepTime = s;
         }
 
         // 数秒ごとの要約（作り直しがあった区間だけ）

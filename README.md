@@ -16,7 +16,7 @@ KK_HPerformance works on both:
 - **Higher FPS**
   - Hair / skirt / breast physics no longer piles up extra work when the FPS drops.
   - Physics is paused for characters that are off screen.
-  - The detailed semen effect is rebuilt less often and settles sooner, and the hitch right after ejaculation is much smaller.
+  - The detailed semen effect is rebuilt less often, and the hitch right after ejaculation is much smaller.
 - **Diagnostics (optional)** — profilers that log what is slow, for troubleshooting.
 
 It hooks into the game's own loading and physics, so it helps the game's characters and characters added by other plugins alike. Nothing changes in how H scenes look or play.
@@ -82,7 +82,6 @@ Settings can be changed in-game with the ConfigurationManager (F1).
 | Culling Screen Margin (m) | 0.5 | Extra space around each body when checking whether it is on screen (so long hair or skirts still count) |
 | Culling Max Distance (m) | 0 | Also pauses characters farther than this from the camera. 0 = off |
 | Metaball Rebuild Interval | 2 | Rebuilds the detailed semen effect every N frames (1–4). 1 = original game |
-| Metaball Settle Time | 6 | Seconds until a semen drop settles in place (2–10). 10 = original game |
 | Metaball Cell Budget | 0 | Makes the semen mesh coarser only when a rebuild would be very large. 0 = no limit |
 
 ### Debug
@@ -96,7 +95,7 @@ Settings can be changed in-game with the ConfigurationManager (F1).
 | Frame Profiler Report Interval (sec) | 5 | How often the summary is logged |
 | Frame Profiler Top N | 20 | How many of the heaviest items are listed |
 
-To get the original game behavior while keeping the plugin on, set `Dynamic Bone Max Steps` = 3, `Dynamic Bone Off-Screen Culling` = OFF, `Metaball Rebuild Interval` = 1 and `Metaball Settle Time` = 10.
+To get the original game behavior while keeping the plugin on, set `Dynamic Bone Max Steps` = 3, `Dynamic Bone Off-Screen Culling` = OFF and `Metaball Rebuild Interval` = 1.
 
 ---
 

@@ -16,7 +16,7 @@ KK_HPerformance はその両方を軽くします。
 - **FPS を上げる**
   - FPS が下がったときに、髪・スカート・胸の揺れの計算が積み重なって、さらに重くなるのを防ぎます。
   - 画面に映っていないキャラは揺れを止めます。
-  - 精液エフェクト「詳細」の作り直しを間引いて、早めに落ち着かせます。射精直後のカクつきも小さくなります。
+  - 精液エフェクト「詳細」の作り直しを間引きます。射精直後のカクつきも小さくなります。
 - **計測（任意）** — どこが重いかをログに出す、調べもの用の機能です。
 
 ゲーム本体の読み込みと揺れの処理に効くので、本体のキャラにも、他のプラグインが追加したキャラにも同じように効きます。H シーンの見た目や遊び方は変わりません。
@@ -82,7 +82,6 @@ KK_HPerformance はその両方を軽くします。
 | Culling Screen Margin (m) | 0.5 | 画面に映っているかを判定するときの、体のまわりの余白（長い髪やスカートのため） |
 | Culling Max Distance (m) | 0 | カメラからこれより遠いキャラの揺れも止める。0 = 距離では止めない |
 | Metaball Rebuild Interval | 2 | 精液エフェクト「詳細」を何フレームに1回作り直すか（1〜4）。1 = 元のゲーム |
-| Metaball Settle Time | 6 | 精液のしずくがその場に止まるまでの秒数（2〜10）。10 = 元のゲーム |
 | Metaball Cell Budget | 0 | 作り直しがとても大きくなる回だけ、精液の形を粗くする。0 = 制限なし |
 
 ### Debug
@@ -96,7 +95,7 @@ KK_HPerformance はその両方を軽くします。
 | Frame Profiler Report Interval (sec) | 5 | 集計をログに出す間隔 |
 | Frame Profiler Top N | 20 | 1回の集計に載せる、重いものの数 |
 
-プラグインを ON のまま元のゲームの動作に戻すときは、`Dynamic Bone Max Steps` = 3、`Dynamic Bone Off-Screen Culling` = OFF、`Metaball Rebuild Interval` = 1、`Metaball Settle Time` = 10 にします。
+プラグインを ON のまま元のゲームの動作に戻すときは、`Dynamic Bone Max Steps` = 3、`Dynamic Bone Off-Screen Culling` = OFF、`Metaball Rebuild Interval` = 1 にします。
 
 ---
 
