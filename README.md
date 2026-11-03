@@ -30,7 +30,7 @@ It hooks into the game's own loading and physics, so it helps the game's charact
 | Game | Koikatsu (HF Patch) |
 | Framework | BepInEx 5.4.x |
 | Dependencies | None |
-| VR | Not tested |
+| VR | Supported (KoikatsuVR) |
 
 ---
 
@@ -49,6 +49,7 @@ Nothing to do — it works as soon as it is installed.
 - **Freeze reduction** applies in H scenes. The first time each position is used it still loads normally; from the second time on it is faster.
 - **Physics and FPS improvements** apply in every scene (including Studio). The physics limit only kicks in when the FPS falls below 60.
 - **Semen effect improvements** apply when the ejaculation effect is set to **Detailed** in the game settings.
+- **VR** works the same way. "On screen" means what you see in the headset. VR usually runs above 60 FPS, so the physics limit rarely kicks in there.
 
 To go back to the original behavior, turn off `General > Enabled` in the config. It takes effect immediately.
 
