@@ -47,7 +47,7 @@ It hooks into the game's own loading and physics, so it helps the game's charact
 Nothing to do — it works as soon as it is installed.
 
 - **Freeze reduction** applies in H scenes. The first time each position is used it still loads normally; from the second time on it is faster.
-- **Physics and FPS improvements** apply in every scene (including Studio). The physics limit only kicks in when the FPS falls below 60.
+- **Physics and FPS improvements** apply in every scene. In CharaStudio the physics settings are off by default (turn on `Apply In Studio` to use them there). The physics limit only kicks in when the FPS falls below 60.
 - **Semen effect improvements** apply when the ejaculation effect is set to **Detailed** in the game settings.
 - **VR** works the same way. "On screen" means what you see in the headset. VR usually runs above 60 FPS, so the physics limit rarely kicks in there.
 
@@ -82,6 +82,7 @@ Settings can be changed in-game with the ConfigurationManager (F1).
 | Dynamic Bone Off-Screen Culling | ON | Pauses physics for characters that are off screen or hidden |
 | Culling Screen Margin (m) | 0.5 | Extra space around each body when checking whether it is on screen (so long hair or skirts still count) |
 | Culling Max Distance (m) | 0 | Also pauses characters farther than this from the camera. 0 = off |
+| Apply In Studio | OFF | Also use the two physics settings above in CharaStudio. OFF = physics in CharaStudio are left as in the original game |
 | Metaball Rebuild Interval | 2 | Rebuilds the detailed semen effect every N frames (1–4). 1 = original game |
 | Metaball Cell Budget | 0 | Makes the semen mesh coarser only when a rebuild would be very large. 0 = no limit |
 
